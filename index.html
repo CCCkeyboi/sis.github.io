@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>女性向沉浸式人格测试（完整版）</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+        :root {
+            --bg-soft: #fcf8f6;
+            --primary: #e8a8a8;
+            --primary-light: #fdf2f2;
+            --text-main: #5a4a42;
+            --card-bg: rgba(255, 255, 255, 0.9);
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background-color: var(--bg-soft);
+            color: var(--text-main);
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #fdfcfb 0%, #e2d1c3 100%);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 10px 40px rgba(232, 168, 168, 0.12);
+            border-radius: 2rem;
+        }
+
+        .option-btn {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid transparent;
+        }
+
+        .option-btn.selected {
+            background-color: var(--primary-light);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #f1edea;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .btn-hover {
+            transition: transform 0.2s, opacity 0.2s, background-color 0.2s;
+        }
+
+        .btn-hover:active {
+            transform: scale(0.96);
+        }
+
+        .hidden-section {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .tag {
+            background: #fffafa;
+            color: #d17a7a;
+            padding: 5px 14px;
+            border: 1px solid #fce4e4;
+            border-radius: 99px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: var(--primary-light);
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 pt-10 pb-20 md:py-20">
+    <div class="gradient-bg"></div>
+
+    <!-- Start Screen -->
+    <main id="start-screen" class="max-w-md w-full text-center space-y-10 py-12">
+        <div class="space-y-4">
+            <h1 class="text-3xl font-bold tracking-tight text-[#7c635a]">女性向沉浸式人格测试</h1>
+            <p class="text-gray-400 font-light text-sm px-4">在细腻的日常情景中，遇见那个从未察觉的真实自我。</p>
+        </div>
+        <div class="relative py-10">
+            <div class="absolute inset-0 flex items-center justify-center -z-10 opacity-30">
+                <i data-lucide="flower" class="w-64 h-64 text-[#e8a8a8]"></i>
+            </div>
+            <div class="w-56 h-56 mx-auto rounded-[3rem] overflow-hidden shadow-2xl border-8 border-white transform rotate-3">
+                <img src="https://images.unsplash.com/photo-1528459801416-a9e53bbf4e17?auto=format&fit=crop&q=80&w=400" 
+                     class="w-full h-full object-cover" alt="Healing Art">
+            </div>
+        </div>
+        <div class="space-y-4">
+            <button id="start-btn" class="bg-[#e8a8a8] text-white w-full max-w-xs py-5 rounded-full text-lg font-medium shadow-xl shadow-pink-100 hover:bg-[#d17a7a] transition-all btn-hover">
+                开启自我探索之旅
+            </button>
+            <p class="text-xs text-gray-400 flex items-center justify-center gap-2">
+                <i data-lucide="clock" class="w-3 h-3"></i> 40道题 · 深度解读
+            </p>
+        </div>
+    </main>
+
+    <!-- Quiz Screen -->
+    <section id="quiz-screen" class="hidden-section max-w-lg w-full mt-4">
+        <div class="glass-card p-6 md:p-10 space-y-8">
+            <div class="space-y-4">
+                <div class="flex justify-between items-end">
+                    <span class="text-xs font-bold uppercase tracking-widest text-[#e8a8a8]" id="question-index">01 / 40</span>
+                    <span class="text-[10px] text-gray-400">自动保存进度</span>
+                </div>
+                <div class="progress-bar">
+                    <div id="progress-fill" class="progress-fill" style="width: 2.5%"></div>
+                </div>
+            </div>
+
+            <div id="question-container" class="space-y-8 min-h-[220px] md:min-h-[180px]">
+                <h2 id="question-text" class="text-lg md:text-xl font-medium leading-relaxed text-[#5a4a42]">
+                    正在进入情境...
+                </h2>
+                <div id="options-container" class="space-y-3">
+                    <!-- Options injected here -->
+                </div>
+            </div>
+
+            <div class="flex gap-4 pt-4">
+                <button id="prev-btn" class="flex-1 py-4 px-6 rounded-2xl border-2 border-[#f5e1e1] text-[#e8a8a8] font-medium disabled:opacity-20 disabled:border-gray-100 disabled:text-gray-300 btn-hover" disabled>
+                    上一题
+                </button>
+                <button id="next-btn" class="flex-1 py-4 px-6 rounded-2xl bg-[#e8a8a8] text-white font-medium disabled:opacity-50 btn-hover" disabled>
+                    下一题
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Result Screen -->
+    <section id="result-screen" class="hidden-section max-w-lg w-full">
+        <div class="glass-card overflow-hidden">
+            <div class="bg-[#e8a8a8] p-12 text-center text-white space-y-4 relative overflow-hidden">
+                <i data-lucide="sparkles" class="absolute top-4 right-4 opacity-50 w-6 h-6"></i>
+                <p class="text-xs opacity-80 uppercase tracking-widest font-bold">The Soul Archetype</p>
+                <h3 id="result-name" class="text-4xl font-bold">加载中...</h3>
+                <div id="result-score" class="inline-block px-4 py-1 rounded-full bg-white/20 text-[10px] font-bold">SCORE: 0</div>
+            </div>
+            
+            <div class="p-8 space-y-8">
+                <div id="result-tags" class="flex flex-wrap gap-2 justify-center">
+                    <!-- Tags -->
+                </div>
+                
+                <div class="relative p-6 bg-white/60 rounded-3xl border border-white/80">
+                    <div class="mb-4 text-[#e8a8a8]"><i data-lucide="quote" class="w-6 h-6 fill-current opacity-20"></i></div>
+                    <p id="result-desc" class="text-gray-600 leading-relaxed text-sm md:text-base text-justify">
+                        解读文案生成中...
+                    </p>
+                </div>
+
+                <div class="pt-2 flex flex-col gap-3">
+                    <button id="restart-btn" class="w-full py-4 rounded-2xl bg-[#5a4a42] text-white font-medium btn-hover">
+                        重新开始探索
+                    </button>
+                    <p class="text-[10px] text-gray-400 text-center">截屏分享你的专属解读</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script type="module">
+        const questions = [
+            { q: "1. 本来计划好周末宅家躺平、追剧吃零食，闺蜜却临时拉你去一个全是陌生人的局。路上你心里最真实的状态是？", a: "有点小期待，说不定能遇到有趣的人，顺便拍点好看的照片", b: "其实不太想去，但不想让她失望，到场后礼貌应付就好", c: "内心疯狂想逃，只想快点结束回家，恨不得当场找借口开溜" },
+            { q: "2. 你偷偷有好感的人突然发来一张日常自拍，角度随意又真实。你看到消息那一刻的反应是？", a: "心跳瞬间加速，反复放大看细节，偷偷存进私密相册", b: "冷静分析光线构图，正常夸两句，维持自然不尴尬", c: "淡淡扫一眼，回个表情包，不主动推进也不刻意冷淡" },
+            { q: "3. 闺蜜哭着来找你，说自己在感情里受了委屈、被对方敷衍忽略。你第一时间会怎么做？", a: "立刻抱住她，陪她一起难过，让她把情绪全部发泄出来", b: "让她先冷静，帮她梳理整件事，理性分析该怎么处理", c: "直接陪她疯狂吐槽，把对方狠狠骂一顿，先让她爽到再说" },
+            { q: "4. 早高峰地铁特别挤，你明显感觉到有人频繁朝你这边看，眼神不太自在。你会？", a: "有点害羞紧张，赶紧低头整理头发，假装什么都没发现", b: "直接抬眼对视回去，用气场让对方不好意思再看", c: "面无表情戴上耳机，把世界静音，完全无视外界" },
+            { q: "5. 一个不太熟的人突然给你发很暧昧、略带试探的消息，你盯着输入框的状态是？", a: "反复纠结措辞，删了又写，半小时都发不出去一句话", b: "不玩拉扯，大方直接回应，态度清晰不拖泥带水", c: "已读不回先晾着，等心情好了或者忘了就算了" },
+            { q: "6. 小组作业大家都在摸鱼，进度一拖再拖，老师又催得紧。你更像哪种角色？", a: "主动活跃气氛，哄着大家一起动起来，努力维持和谐", b: "懒得计较谁做多做少，直接扛起核心部分，保证能交差", c: "做好自己分内就行，不催促不内耗，有想法随口提两句" },
+            { q: "7. 逛街时你一眼看中一件版型、颜色、风格都长在你心巴上的衣服，可惜价格明显超预算。你会？", a: "心动到不行，咬咬牙直接拿下，觉得女生就该取悦自己", b: "冷静放下，认真想实用性，性价比不够就坚决不买", c: "默默拍照搜同款，加入购物车等大促、打折再考虑" },
+            { q: "8. 你最希望别人用哪句话形容你？会让你瞬间开心很久。", a: "性格真的太好了，温柔又好相处，跟你在一起特别治愈", b: "人也太靠谱了吧，有你在就特别安心，什么都能搞定", c: "品味真的绝，穿搭气质都好好，整个人高级又舒服" },
+            { q: "9. 深夜赶DDL赶到崩溃，脑子转不动、情绪也很低落。你靠什么续命？", a: "必须点奶茶小蛋糕，用甜味把情绪拉回来才能继续", b: "黑咖啡+高燃BGM，强行进入专注模式硬撑", c: "直接摆烂歇一会儿，谁都别打扰，缓过来再说" },
+            { q: "10. 最近压力特别大，事情堆在一起让人焦虑。你通常怎么缓解？", a: "立刻找闺蜜疯狂吐槽，把所有不开心全部倒出来", b: "收拾房间、运动出汗，用做事把坏情绪清空", c: "倒头就睡，醒了再说，反正天塌不下来" },
+            { q: "11. 不刻意收拾的情况下，你的化妆台最真实的样子是？", a: "摆满彩妆、香薰、小摆件、盲盒，可可爱爱满满当当", b: "极简干净，只留日常必备，整齐清爽没有多余东西", c: "东西随手放，怎么方便怎么来，主打真实不装" },
+            { q: "12. 点外卖时打开软件翻半天，你一般是什么状态？", a: "认准一家爱吃的万年不变，绝不冒险尝试新东西", b: "喜欢换着尝鲜，什么都想试试，还爱凑单拼单", c: "随便点一个能吃饱的，哪个快就选哪个" },
+            { q: "13. 完全不用赶时间的周末下午，你最理想的打开方式是？", a: "打扮精致去网红店打卡，拍照修图，享受仪式感", b: "窝在沙发盖着毯子看老电影，安安静静待着", c: "随便出门晃悠，路边摊买点小吃，吹风闲逛" },
+            { q: "14. 你的手机壁纸通常是什么风格？", a: "帅哥、爱豆、治愈系美图，看着就心情好", b: "极简纯色、冷淡高级风，长期不怎么换", c: "搞笑沙雕表情包，怎么好玩怎么来" },
+            { q: "15. 看到房间有点乱，衣服东西堆着，你会？", a: "放着歌慢慢收拾，把整理当成治愈解压", b: "速战速决，十分钟搞定，不拖泥带水", c: "能拖就拖，眼不见为净，实在受不了再动" },
+            { q: "16. 你手机相册/收藏里囤最多的是？", a: "可爱贴纸、手账素材、氛围感美图、小卡", b: "学习资料、工作文件、干货笔记", c: "优惠券、省钱攻略、实用小程序" },
+            { q: "17. 出门挑衣服，你第一考虑的是？", a: "显白显瘦、上镜好看、有没有氛围感", b: "舒服自在、方便活动、不束缚身体", c: "独特不撞款、能体现个人风格" },
+            { q: "18. 快递堆成小山，你会怎么拆？", a: "立刻一个个拆开，享受开箱的快乐和仪式感", b: "先拆急用的，其他慢慢放着有空再说", c: "攒到一起，想起来才一次性拆完" },
+            { q: "19. 你手机APP的排列方式是？", a: "按颜色分类，整整齐齐，强迫症极度舒适", b: "常用放首页，其他归文件夹，方便查找", c: "随便乱放，自己能找到就行，不讲究" },
+            { q: "20. 忙碌一天回家，最让你放松的姿势是？", a: "裹着小毯子葛优躺，整个人彻底放空", b: "盘腿坐着玩手机，自在又随意", c: "大字型平躺，全身舒展，什么都不想" },
+            { q: "21. 领导突然丢给你一个从没做过的全新任务，你完全没头绪。第一反应是？", a: "先问问有经验的人，大概了解思路，心里有底再动手", b: "立刻查资料做计划，列框架一步步推进", c: "先答应再说，车到山前必有路，做到哪算哪" },
+            { q: "22. 有一个升职加薪机会，但工作量和压力都会翻倍。你会？", a: "非常纠结，想争取又怕自己扛不住，担心做不好", b: "摩腔擦掌主动争取，想挑战自己证明能力", c: "直接放弃，太辛苦不值得，不想活得那么累" },
+            { q: "23. 重要考试/考核前一晚，你是什么状态？", a: "临时抱佛脚疯狂翻笔记，生怕漏掉一点", b: "按计划复习完毕，淡定睡觉，完全不慌", c: "彻底躺平，相信直觉，爱咋咋地" },
+            { q: "24. 你对“搞钱”这件事的真实态度是？", a: "最好轻松快乐赚钱，不用太辛苦，还能满足买买买", b: "努力搞钱实现经济自由，给自己足够安全感", c: "够花就行，不追求太多，不想为钱牺牲生活" },
+            { q: "25. 工作中遇到爱阴阳怪气、故意找茬的同事，你会？", a: "尽量躲开，不想惹麻烦，多一事不如少一事", b: "不惯着对方，直接正面回怼，让他知道你不好惹", c: "心里记一笔，表面不理睬，远离就好" },
+            { q: "26. 你内心最理想的另一半是什么样子？", a: "情绪稳定温柔体贴，把你宠上天，事事迁就你", b: "能力强有担当，能和你一起成长，彼此依靠", c: "相处轻松舒服，能一起吃喝玩乐，摆烂也合拍" },
+            { q: "27. 你的消费观更接近？", a: "喜欢就值得，能让自己开心最重要", b: "不为廉价买单，只买有质感、有价值的东西", c: "能省则省，只买刚需，把钱花在刀刃上" },
+            { q: "28. 别人都在学新技能（AI、设计、剪辑），你会？", a: "觉得好玩就浅尝一下，开心最重要", b: "要学就学透，搞懂逻辑，做到熟练能用", c: "用到再学，不学没用的，不盲目跟风" },
+            { q: "29. 你的备忘录/待办里大多是什么？", a: "吃喝玩乐计划、想买的东西、想去的地方", b: "工作任务、学习目标、健身提升安排", c: "空空如也，主打一个无计划随性" },
+            { q: "30. 努力很久的事情搞砸了，结果很不好。你会？", a: "难过很久，陷入自我怀疑，走不出来", b: "快速复盘原因，总结经验，下次再来", c: "无所谓，已经发生了，没必要为难自己" },
+            { q: "31. 深夜失眠躺在床上，你脑子里想得最多的是？", a: "情绪、回忆、爱与孤独、对生活的细腻感触", b: "明天的待办、工作安排、怎么把事情做得更好", c: "明天吃什么、刷什么剧、完全生活化的小事" },
+            { q: "32. 如果用一种花形容自己，你最像？", a: "玫瑰：温柔热烈，但也有自己的锋芒和底线", b: "兰花：清雅独立，不张扬不迎合，安静有力量", c: "蒲公英：随遇而安，不被束缚，自在随风" },
+            { q: "33. 感情里你最害怕、最受不了的是？", a: "被冷落、被敷衍、不被在乎、不被重视", b: "被控制、被管束、失去自我、事事被干涉", c: "不自由、被捆绑、不能做自己想做的事" },
+            { q: "34. 你骨子里真正的性格底色是？", a: "感性心软，共情力强，容易被别人影响", b: "理性冷静，有原则有底线，遇事不慌", c: "随性洒脱，不往心里去，活得自在轻松" },
+            { q: "35. 你最喜欢、最治愈的天气是？", a: "温柔小雨天，适合窝被窝，安静又治愈", b: "阳光大晴天，出门散步充满活力", c: "柔和阴天，不晒不刺眼，适合发呆" },
+            { q: "36. 如果能选一种超能力，你最想要？", a: "读心术，不用猜来猜去，直接知道别人真实想法", b: "隐身术，不想社交时就能彻底消失", c: "瞬间移动，不用赶路挤地铁，想去哪就去哪" },
+            { q: "37. 别人找你帮忙，但你自己也很忙。你通常？", a: "不好意思拒绝，就算麻烦也硬着头皮答应", b: "看心情看能力，不想帮就直接拒绝", c: "顺手就帮，不顺手就委婉推掉，不内耗" },
+            { q: "38. 你对未来的态度更像？", a: "浪漫主义，想要自由美好，不被世俗束缚", b: "现实主义，有清晰规划，一步步朝着目标走", c: "顺其自然，走一步看一步，不焦虑不强求" },
+            { q: "39. 朋友对你来说最重要的是什么？", a: "懂你、理解你、情绪共鸣、难过时能互相治愈", b: "彼此支持、互相帮助、一起变得更好", c: "相处轻松、玩得开心、不用假装不累" },
+            { q: "40. 用三个词形容最真实的你，会是？", a: "温柔、可爱、有点粘人", b: "独立、强大、头脑清醒", c: "自由、随性、活得舒服" }
+        ];
+
+        const resultsData = [
+            { range: [1, 29], name: "重情温柔型·LOVE", tags: ["温柔心软", "极致重情", "感性纯粹", "治愈小天使"], desc: "你是骨子里刻着温柔的人，把感情放在第一位，对身边的人倾尽真心，极度渴望温暖与亲密联结。你感性又柔软，共情力拉满，总能用温柔包容身边一切，毫无保留地付出善意。虽然清醒度不高，容易被情绪牵动，但这份纯粹的温柔与真诚，是独属于你的、最治愈的光芒。" },
+            { range: [30, 34], name: "自洽从容型·EASY", tags: ["佛系通透", "从容自洽", "不喜争抢", "淡然随性"], desc: "你活得无比自洽从容，对万事都抱着淡然的态度，没有太强的进取心与掌控欲，不喜欢争抢，也不愿被压力束缚。自我稳定性满分，内心平和又满足，懂得与自己和解，接受生活的一切不完美。你防御半径小，待人毫无距离感，不争不抢、随性自在，在自己的节奏里活得舒适又安心。" },
+            { range: [35, 39], name: "表达型选手·TALK", tags: ["社交小能手", "善于表达", "共情力强", "感性柔软"], desc: "你是天生的表达者，擅长与人沟通交流，乐于分享自己的情绪与想法，很容易和别人拉近距离。你感性又温柔，共情力极强，能轻易读懂别人的情绪，格外在意与身边人的亲密联结。偶尔会不够清醒，容易被情绪带动，但真诚又温暖的表达，总能让你成为人群里的暖心存在。" },
+            { range: [40, 44], name: "自信乐活型·SUNNY", tags: ["乐观小太阳", "自在随性", "治愈可爱", "热爱生活"], desc: "你天生自带乐观气场，对生活充满热忱，自信又开朗，总能发现生活里的小美好。自我稳定性极高，心态永远积极向上，喜欢美好的事物，乐于享受生活里的仪式感，亲密需求满满，愿意和身边人分享快乐。你没有攻击性，活得自在又洒脱，用快乐感染身边每一个人。" },
+            { range: [45, 49], name: "内心丰盈型·ALONE", tags: ["独处爱好者", "精神富足", "独立自洽", "不喜喧嚣"], desc: "你享受独处的时光，从不害怕孤独，因为你的内心世界足够丰盈，能在自己的小世界里找到无尽的快乐与力量。你有较强的自我边界，防御半径适中，不喜欢无效社交，更愿意把时间留给自己。有自己的追求与热爱，独立又自洽，无需依靠外界认可，也能活得充实又精彩。" },
+            { range: [50, 54], name: "情绪稳定型·CALM", tags: ["情绪绝缘体", "内心平和", "治愈力拉满", "从容淡定"], desc: "你的自我稳定性达到极致，拥有超强的情绪把控力，无论遇到什么事，都能保持平和淡定，从不被负面情绪裹挟。待人温和，不争不抢，对生活有着淡然的态度，不纠结、不内耗，总能给身边人带来治愈与安心。你像平静的湖水，包容万物，从容面对生活的一切，自带治愈全场的气场。" },
+            { range: [55, 59], name: "温和坚定型·SOFT", tags: ["温柔有棱角", "平和坚韧", "外柔内刚", "分寸感满分"], desc: "你是温柔与坚定的结合体，外表温和柔软，待人友善有耐心，从不咄咄逼人，内心却有着极强的原则与定力。自我稳定性极佳，情绪平和且有力量，既有足够的共情力，也能守住自己的边界与底线，不迎合、不软弱。你做事从容不迫，待人真诚有度，温和却有力量，是自带温润气场的宝藏人格。" },
+            { range: [60, 64], name: "通透务实型·REAL", tags: ["人间通透", "务实通透", "拒绝内耗", "极致清醒"], desc: "你是看透生活本质，依旧热爱生活的通透之人，清醒度接近满分，凡事心里门儿清，从不做无用功。自我稳定性绝佳，不攀比、不焦虑，务实又接地气，清楚自己的生活节奏，懂得取舍与知足。你做事有分寸、有规划，不被世俗裹挟，把平凡日子过得踏实又舒心，活得通透又自在。" },
+            { range: [65, 69], name: "仗义可靠型·SISTER", tags: ["暖心挚友", "护短狂魔", "温柔有担当", "共情力超强"], desc: "你是天生的暖心守护者，对身边人极度真诚仗义，只要是认定的人，就会全力守护、倾力相助。自我稳定性极强，情绪永远平和可靠，既能接住别人的情绪，也能扛起生活的责任，亲密需求拉满，格外珍惜身边的情谊。你有自己的底线与掌控力，温柔又有担当，是所有人都想靠近的可靠存在。" },
+            { range: [70, 79], name: "沉稳实干型·WORK", tags: ["踏实靠谱", "行动力拉满", "低调务实", "情绪稳定"], desc: "你是身边人最安心的依靠，做事沉稳靠谱，从不夸夸其谈，只会用行动交出满分答卷。进取心与自我稳定性双高，心态平和且坚韧，面对压力与难题总能从容应对，不骄不躁。你不热衷过度亲密，更专注于做好自己的事，低调又有实力，把每一步都走得稳稳当当，用实干撑起自己的生活，靠谱又安心。" },
+            { range: [80, 89], name: "热忱进取型·PASSION", tags: ["热血小太阳", "野心满满", "敢闯敢拼", "共情力满格"], desc: "你骨子里藏着满满的进取心，对生活、对热爱的事永远充满热情，永远有向前冲的动力。你待人热忱，亲密需求极高，愿意毫无保留地对身边人好，能轻易带动周围的氛围。虽然自我稳定度稍弱，容易被情绪影响，但清醒的行动力能让你快速调整状态，敢爱敢闯、不怯退缩，用满腔热忱活成自带光芒的模样。" },
+            { range: [90, 120], name: "清醒理智型·SMART", tags: ["人间清醒", "逻辑王者", "情绪无感", "目标明确"], desc: "你是自带超高清醒度与理性思维的存在，遇事从不慌乱，总能快速抓住核心、做出最正确的判断。自我稳定性拉满，不会被情绪左右，也不会陷入无意义的内耗，对自己想要的东西无比清晰。你有明确的边界感，防御半径与掌控欲双高，既能守住自己的节奏，也能稳稳把控生活与工作，独立又强大，永远把主动权握在自己手里，是让人无比信服的理智派。" }
+        ];
+
+        let currentIndex = 0;
+        let userAnswers = new Array(40).fill(null);
+
+        const nodes = {
+            startScreen: document.getElementById('start-screen'),
+            quizScreen: document.getElementById('quiz-screen'),
+            resultScreen: document.getElementById('result-screen'),
+            startBtn: document.getElementById('start-btn'),
+            prevBtn: document.getElementById('prev-btn'),
+            nextBtn: document.getElementById('next-btn'),
+            restartBtn: document.getElementById('restart-btn'),
+            qText: document.getElementById('question-text'),
+            optionsContainer: document.getElementById('options-container'),
+            qIndexLabel: document.getElementById('question-index'),
+            progressBarFill: document.getElementById('progress-fill')
+        };
+
+        function init() {
+            lucide.createIcons();
+            nodes.startBtn.addEventListener('click', () => switchScreen('quiz'));
+            nodes.nextBtn.addEventListener('click', handleNext);
+            nodes.prevBtn.addEventListener('click', handlePrev);
+            nodes.restartBtn.addEventListener('click', () => {
+                currentIndex = 0;
+                userAnswers.fill(null);
+                switchScreen('start');
+            });
+            renderQuestion();
+        }
+
+        function switchScreen(screenId) {
+            const allScreens = [nodes.startScreen, nodes.quizScreen, nodes.resultScreen];
+            allScreens.forEach(s => {
+                s.style.display = 'none';
+                s.classList.add('hidden-section');
+            });
+
+            let target;
+            if (screenId === 'start') target = nodes.startScreen;
+            if (screenId === 'quiz') target = nodes.quizScreen;
+            if (screenId === 'result') target = nodes.resultScreen;
+
+            target.style.display = 'block';
+            gsap.fromTo(target, 
+                { opacity: 0, y: 30 }, 
+                { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }
+            );
+
+            if (screenId === 'result') calculateAndShowResult();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentIndex];
+            nodes.qIndexLabel.textContent = `${(currentIndex + 1).toString().padStart(2, '0')} / 40`;
+            nodes.progressBarFill.style.width = `${((currentIndex + 1) / 40) * 100}%`;
+            nodes.qText.textContent = q.q;
+
+            nodes.optionsContainer.innerHTML = '';
+            const labels = ['A', 'B', 'C'];
+            const optionTexts = [q.a, q.b, q.c];
+
+            optionTexts.forEach((text, i) => {
+                const val = i + 1;
+                const btn = document.createElement('button');
+                btn.className = `option-btn w-full text-left p-4 rounded-2xl bg-white/70 hover:bg-white flex items-start gap-4 ${userAnswers[currentIndex] === val ? 'selected' : ''}`;
+                btn.innerHTML = `
+                    <span class="w-7 h-7 rounded-full bg-[#f5e1e1] text-[#e8a8a8] flex items-center justify-center shrink-0 font-bold text-xs">${labels[i]}</span>
+                    <span class="text-[#5a4a42] pt-0.5 leading-snug text-sm md:text-base">${text}</span>
+                `;
+                btn.onclick = () => selectOption(val);
+                nodes.optionsContainer.appendChild(btn);
+            });
+
+            nodes.prevBtn.disabled = currentIndex === 0;
+            nodes.nextBtn.textContent = currentIndex === 39 ? '查看结果' : '下一题';
+            nodes.nextBtn.disabled = userAnswers[currentIndex] === null;
+        }
+
+        function selectOption(val) {
+            userAnswers[currentIndex] = val;
+            renderQuestion();
+            // Small haptic-like delay then auto-next (optional, disabled for "click to next" rule)
+        }
+
+        function handleNext() {
+            if (userAnswers[currentIndex] === null) return;
+            if (currentIndex < 39) {
+                currentIndex++;
+                renderQuestion();
+                gsap.fromTo(nodes.optionsContainer, { x: 10, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3 });
+            } else {
+                switchScreen('result');
+            }
+        }
+
+        function handlePrev() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+                gsap.fromTo(nodes.optionsContainer, { x: -10, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3 });
+            }
+        }
+
+        function calculateAndShowResult() {
+            const totalScore = userAnswers.reduce((sum, val) => sum + (val || 0), 0);
+            const persona = resultsData.find(r => totalScore >= r.range[0] && totalScore <= r.range[1]) || resultsData[resultsData.length-1];
+
+            document.getElementById('result-name').textContent = persona.name;
+            document.getElementById('result-score').textContent = `SCORE: ${totalScore}`;
+            document.getElementById('result-desc').textContent = persona.desc;
+
+            const tagsContainer = document.getElementById('result-tags');
+            tagsContainer.innerHTML = '';
+            persona.tags.forEach(t => {
+                const s = document.createElement('span');
+                s.className = 'tag';
+                s.textContent = `# ${t}`;
+                tagsContainer.appendChild(s);
+            });
+            lucide.createIcons();
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
